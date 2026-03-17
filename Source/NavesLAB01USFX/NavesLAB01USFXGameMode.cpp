@@ -31,7 +31,7 @@ void ANavesLAB01USFXGameMode::BeginPlay()
 
         if (NuevaNave)
         {
-            NuevaNave->bMovimientoAutonomo = true; // Inician en modo libre
+            NuevaNave->bMovimientoAutonomo = false; 
             AEnemigos.Add(NuevaNave);
             UE_LOG(LogTemp, Warning, TEXT("Nave %d lista en el hangar"), i);
         }
@@ -46,24 +46,18 @@ void ANavesLAB01USFXGameMode::BeginPlay()
 
 void ANavesLAB01USFXGameMode::AlternarEstado()
 {
-    // Ciclo de estados: Autonomo -> Circulo -> Linea -> Autonomo...
-    if (EstadoActual == EEstadoFormacion::Autonomo) EstadoActual = EEstadoFormacion::Circulo;
-    else if (EstadoActual == EEstadoFormacion::Circulo) EstadoActual = EEstadoFormacion::Linea;
-    else EstadoActual = EEstadoFormacion::Autonomo;
+    // Solo alterna entre Círculo y Línea
+    EstadoActual = (EstadoActual == EEstadoFormacion::Circulo) ? EEstadoFormacion::Linea : EEstadoFormacion::Circulo;
 
-    FString FaseTexto;
-    if (EstadoActual == EEstadoFormacion::Autonomo) FaseTexto = "PATRULLAJE LIBRE";
-    else if (EstadoActual == EEstadoFormacion::Circulo) FaseTexto = "ESCUDO CIRCULAR (SISTEMA SOLAR)";
-    else FaseTexto = "FILA DE ATAQUE FRONTAL";
-
+    FString FaseTexto = (EstadoActual == EEstadoFormacion::Circulo) ? "ESCUDO CIRCULAR (SISTEMA SOLAR)" : "FILA DE ATAQUE FRONTAL";
     UE_LOG(LogTemp, Warning, TEXT(">>> CAMBIO DE FASE: %s <<<"), *FaseTexto);
 }
+
 
 void ANavesLAB01USFXGameMode::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    // Verificación de seguridad
     if (!PlayerPawn || AEnemigos.Num() == 0) return;
 
     FVector UbicacionPawn = PlayerPawn->GetActorLocation();
@@ -74,20 +68,12 @@ void ANavesLAB01USFXGameMode::Tick(float DeltaTime)
         AEnemigo* Nave = AEnemigos[i];
         if (!Nave) continue;
 
-        if (EstadoActual == EEstadoFormacion::Autonomo)
-        {
-            // Las naves se mueven por su cuenta usando sus waypoints aleatorios
-            Nave->bMovimientoAutonomo = true;
-        }
-        else if (EstadoActual == EEstadoFormacion::Circulo)
+        if (EstadoActual == EEstadoFormacion::Circulo)
         {
             // MODO SISTEMA SOLAR: Orbitan al Pawn
-            Nave->bMovimientoAutonomo = false;
-
             float Angulo = ((2.0f * PI) / AEnemigos.Num()) * i;
-            float Radio = 700.0f; // Radio del "Sistema Solar"
+            float Radio = 700.0f;
 
-            // Hacemos que el círculo gire sobre sí mismo con el tiempo del mundo
             float X = FMath::Cos(Angulo + GetWorld()->GetTimeSeconds()) * Radio;
             float Y = FMath::Sin(Angulo + GetWorld()->GetTimeSeconds()) * Radio;
 
@@ -96,8 +82,6 @@ void ANavesLAB01USFXGameMode::Tick(float DeltaTime)
         else if (EstadoActual == EEstadoFormacion::Linea)
         {
             // MODO LÍNEA: Fila recta frente al Pawn
-            Nave->bMovimientoAutonomo = false;
-
             FVector PosicionBase = UbicacionPawn + (RotacionPawn.Vector() * 500.0f);
             FVector OffsetLocal(0, (i - 10) * EspaciadoVertical, 0);
 

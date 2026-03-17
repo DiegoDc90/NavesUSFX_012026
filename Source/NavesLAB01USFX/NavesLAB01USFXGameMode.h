@@ -20,8 +20,8 @@ public:
 
 	// --- 1. MÁQUINA DE ESTADOS ---
 	// Definimos los 3 estados que pide tu tarea
-	enum EEstadoFormacion { Autonomo, Circulo, Linea };
-	EEstadoFormacion EstadoActual = EEstadoFormacion::Autonomo;
+	enum EEstadoFormacion { Circulo, Linea };
+	EEstadoFormacion EstadoActual = EEstadoFormacion::Circulo;// rotamos entre uno y el otro
 
 	// Función para cambiar de estado cada 5 segundos
 	void AlternarEstado();
