@@ -33,7 +33,7 @@ public:
 
 	// Radios para las diferentes fases (Sistema Solar vs Línea)
 	float RadioSistemaSolar = 600.0f;
-	float RadioEnFila = 50.0f;
+	float RadioEnFila = 70.0f;
 
 	// Estado controlado por el GameMode
 	bool bMovimientoAutonomo = false;

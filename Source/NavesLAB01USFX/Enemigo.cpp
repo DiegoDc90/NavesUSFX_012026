@@ -73,15 +73,17 @@ void AEnemigo::Tick(float DeltaTime)
         FVector PosicionActual = GetActorLocation();
         float Distancia = FVector::Dist(PosicionActual, PuntoOrbital);
 
-        if (Distancia > 5.0f)
+        // 4. Movimiento fluido hacia el punto orbital (SIN TEMBLORES)
+        if (Distancia > 2.0f) // Redujimos la tolerancia para mayor precisión
         {
-            FVector Direccion = (PuntoOrbital - PosicionActual).GetSafeNormal();
-            // Aumentamos un poco la velocidad para que no se queden atrás del Pawn
             float VelocidadAjustada = VelocidadMovimiento * 1.8f;
-            FVector NuevaUbicacion = PosicionActual + (Direccion * VelocidadAjustada * DeltaTime);
+
+            // LA MAGIA: VInterpConstantTo calcula la dirección, mueve la nave y EVITA que se pase de largo
+            FVector NuevaUbicacion = FMath::VInterpConstantTo(PosicionActual, PuntoOrbital, DeltaTime, VelocidadAjustada);
             SetActorLocation(NuevaUbicacion);
 
             // Rotación estética: La nave siempre mira hacia donde se mueve
+            FVector Direccion = (PuntoOrbital - PosicionActual).GetSafeNormal();
             FRotator NuevaRotacion = Direccion.Rotation();
             SetActorRotation(NuevaRotacion);
         }
