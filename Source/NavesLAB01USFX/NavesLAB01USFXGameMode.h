@@ -6,6 +6,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "NavesLAB01USFXGameMode.generated.h"
 
+// Forward declarations (mejora el tiempo de compilación)
 class AEnemigo;
 class APawn;
 
@@ -17,24 +18,27 @@ class ANavesLAB01USFXGameMode : public AGameModeBase
 public:
 	ANavesLAB01USFXGameMode();
 
-public:
+	// --- 1. MÁQUINA DE ESTADOS ---
+	// Definimos los 3 estados que pide tu tarea
+	enum EEstadoFormacion { Autonomo, Circulo, Linea };
+	EEstadoFormacion EstadoActual = EEstadoFormacion::Autonomo;
+
+	// Función para cambiar de estado cada 5 segundos
+	void AlternarEstado();
+
+	// --- 2. CICLO DE VIDA ---
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 
-public:
-	
-	TArray<AEnemigo*> AEnemigos;
+	// --- 3. VARIABLES DE CONTROL ---
+	UPROPERTY()
+	TArray<AEnemigo*> AEnemigos; // Contenedor de las 20 naves
 
-	FTimerHandle TimerFormacion;
+	FTimerHandle TimerFormacion; // Manejador del tiempo (5s)
 
-	void FormarNavesFrentePawn();
-
-	APawn* PlayerPawn;  // Referencia al Pawn
+	UPROPERTY()
+	APawn* PlayerPawn; // Referencia al jugador
 
 	float IntervaloFormacion = 5.0f;
-
 	float EspaciadoVertical = 100.0f;
 };
-
-
-

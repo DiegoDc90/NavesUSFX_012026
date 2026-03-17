@@ -51,26 +51,42 @@ void AEnemigo::BeginPlay()
 void AEnemigo::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
+	//edit 2 , lógica de movimiento autónomo o de ruta
     if (!bMovimientoAutonomo)
     {
-        FVector PosicionActual = GetActorLocation();
-        
-        float Distancia = FVector::Dist(PosicionActual, PosicionDestinoGameMode);
+        // 1. Aumentamos el ángulo basado en el tiempo
+        TiempoAcumulado += DeltaTime * VelocidadOrbita;
 
-        if (Distancia <= Tolerancia)
+        // 2. Ajuste de Radio Suave (Interpolación)
+        // Si el GameMode manda una posición muy cercana al Pawn, asumimos Sistema Solar
+        // Si manda una posición de fila, usamos el radio pequeño
+        float RadioDeseado = (FVector::Dist(PosicionDestinoGameMode, GetActorLocation()) > 1000.0f) ? RadioSistemaSolar : RadioEnFila;
+        RadioOrbitaActual = FMath::FInterpTo(RadioOrbitaActual, RadioDeseado, DeltaTime, 2.0f);
+
+        // 3. Cálculo de la posición orbital (Seno y Coseno)
+        float OffsetX = FMath::Cos(TiempoAcumulado) * RadioOrbitaActual;
+        float OffsetY = FMath::Sin(TiempoAcumulado) * RadioOrbitaActual;
+
+        // El centro es lo que nos mandó el GameMode (Pawn o Punto de Fila)
+        FVector PuntoOrbital = PosicionDestinoGameMode + FVector(OffsetX, OffsetY, 0.0f);
+
+        FVector PosicionActual = GetActorLocation();
+        float Distancia = FVector::Dist(PosicionActual, PuntoOrbital);
+
+        if (Distancia > 5.0f)
         {
-            // Waypoint alcanzado, siguiente
-            return;
-        }
-        else
-        {
-            // Mover en línea recta
-            FVector Direccion = (PosicionDestinoGameMode - PosicionActual).GetSafeNormal();
-            FVector NuevaUbicacion = PosicionActual + (Direccion * VelocidadMovimiento * DeltaTime);
+            FVector Direccion = (PuntoOrbital - PosicionActual).GetSafeNormal();
+            // Aumentamos un poco la velocidad para que no se queden atrás del Pawn
+            float VelocidadAjustada = VelocidadMovimiento * 1.8f;
+            FVector NuevaUbicacion = PosicionActual + (Direccion * VelocidadAjustada * DeltaTime);
             SetActorLocation(NuevaUbicacion);
+
+            // Rotación estética: La nave siempre mira hacia donde se mueve
+            FRotator NuevaRotacion = Direccion.Rotation();
+            SetActorRotation(NuevaRotacion);
         }
     }
+    // fin de edit 
     else if (PuntosRuta.Num() > 1)
     {
         FVector UbicacionActual = GetActorLocation();
