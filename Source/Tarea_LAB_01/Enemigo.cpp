@@ -13,7 +13,7 @@ AEnemigo::AEnemigo()
 	PrimaryActorTick.bCanEverTick = true;
 	MallaEnemigo = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MallaEnemigo"));
 	RootComponent = MallaEnemigo;
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Malla(TEXT("StaticMesh'/Game/TwinStick/Meshes/TwinStickUFO.TwinStickUFO'"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Malla(TEXT("StaticMesh'/Game/Geometry/Meshes/1M_Cube.1M_Cube'"));
 	if (Malla.Succeeded())
 	{
 		MallaEnemigo->SetStaticMesh(Malla.Object);
