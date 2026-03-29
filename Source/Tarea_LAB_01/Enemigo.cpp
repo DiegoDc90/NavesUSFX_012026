@@ -10,10 +10,31 @@
 AEnemigo::AEnemigo()
 {
  	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	// sirve para activar la función Tick, que se llama cada frame para actualizar el comportamiento de la nave enemiga, y se puede desactivar si no se necesita para mejorar el rendimiento del juego
 	PrimaryActorTick.bCanEverTick = true;
+	/* create default subobject sirve para crear un componente de malla estática, que es el que se va a mostrar en pantalla,
+	y se asigna a la variable MallaEnemigo para poder referenciarlo en otras partes del código
+	 se pone dos veces mallaenemigo porque el primer mallaenemigo es el nombre del componente que se va a crear,
+	 y el segundo mallaenemigo es la variable a la que se va a asignar el componente creado
+	la diferencia entre el nombre del componente y la variable es que el nombre del componente se usa para referenciarlo
+	en otras partes del código, mientras que la variable se usa para almacenar el componente creado y poder acceder a sus 
+	propiedades y métodos el que esta entre comillas es el nombre del componente, y se puede usar para referenciarlo en otras partes
+	del código, mientras que la variable es la que se va a usar para almacenar el componente creado y poder acceder a sus propiedades y métodos
+	el que esta antes del = es el nombre del componente, y se puede usar para referenciarlo en otras partes del código, mientras que la variable
+	es la que se va a usar para almacenar el componente creado y poder acceder a sus propiedades y métodos*/
 	MallaEnemigo = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MallaEnemigo"));
+	//rootcomponent sirve para asignar el componente de malla estática como el componente raíz del actor,
+	// lo que significa que la posición, rotación y escala del actor se van a basar en el componente de malla estática, y se puede usar para mover,
+	// rotar o escalar el actor completo usando el componente de malla estática
 	RootComponent = MallaEnemigo;
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Malla(TEXT("StaticMesh'/Game/Geometry/Meshes/1M_Cube.1M_Cube'"));
+	// ConstructorHelpers::FObjectFinder sirve para buscar un objeto en el proyecto de Unreal Engine, en este caso, se busca una malla estática llamada 
+	// "1M_Cube" que se encuentra en la carpeta "Geometry/Meshes" del proyecto, y se asigna a la variable Malla para poder usarla posteriormente
+	// //------------------------------
+	// static se usa para que la variable Malla sea compartida entre todas las instancias de la clase AEnemigo, lo que significa que solo se va a cargar una vez
+	// la malla estática en memoria, y todas las instancias de AEnemigo van a usar la misma malla estática, lo que mejora el rendimiento del juego al evitar cargar múltiples copias de la misma malla estática en memoria
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Malla(TEXT("StaticMesh'/Game/TwinStick/Meshes/TwinStickUFO.TwinStickUFO'"));
+	//succeeded sirve para verificar si la búsqueda de la malla estática fue exitosa, y si es así, se asigna la malla estática encontrada
+	// al componente de malla estática del actor, lo que hace que el actor se muestre en pantalla con la malla estática encontrada
 	if (Malla.Succeeded())
 	{
 		MallaEnemigo->SetStaticMesh(Malla.Object);
