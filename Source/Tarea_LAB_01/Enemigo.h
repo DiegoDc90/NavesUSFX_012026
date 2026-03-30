@@ -51,4 +51,7 @@ private:
 	// estas variables pueden ser ajustadas para mejorar el comportamiento de la nave, por ejemplo, aumentando la tolerancia para que la nave no intente llegar exactamente al punto, o aumentando la velocidad para que la nave se mueva más rápido
 	float Tolerancia = 10.0f;
 	float Velocidad = 200.0f;
+public:
+	UPROPERTY()
+	FVector DireccionActual; // Declarar la variable para almacenar la dirección de movimiento, lo que nos permitirá mover la nave enemiga hacia el punto de ruta actual de manera más fácil y eficiente
 };

@@ -17,29 +17,24 @@ ATarea_LAB_01GameMode::ATarea_LAB_01GameMode()
 	// set default pawn class to our character class
 	DefaultPawnClass = ATarea_LAB_01Pawn::StaticClass();
 	//necesitamos que el GameMode pueda ejecutar código cada frame, así que activamos el tick
-	// Esto se hace a través de la estructura PrimaryActorTick, que es parte de AActor, la clase base de AGameModeBase
+	// Esto se hace a través de la estructura PrimaryActorTick
 	// La propiedad bCanEverTick indica que este actor (en este caso, el GameMode) puede ejecutar código cada frame
-	// Si esta propiedad es false, el motor no llamará a la función Tick() de este actor, lo que puede mejorar el rendimiento si no se necesita
-	// En nuestro caso, queremos que el GameMode ejecute código cada frame para controlar el comportamiento de las naves enemigas, así que la activamos
-	// En resumen, esta línea de código es esencial para permitir que el GameMode ejecute lógica de juego cada frame, lo que es fundamental para el funcionamiento de nuestro juego
-	// Sin esta línea, el GameMode no podría controlar el movimiento de las naves enemigas ni realizar otras tareas que requieran actualización constante
-	// En conclusión, esta línea es crucial para el correcto funcionamiento de nuestro juego, ya que permite que el GameMode ejecute código cada frame y controle el comportamiento de las naves enemigas
-	// En resumen, esta línea es esencial para permitir que el GameMode ejecute lógica de juego cada frame, lo que es fundamental para el funcionamiento de nuestro juego
-	// Sin esta línea, el GameMode no podría controlar el movimiento de las naves enemigas ni realizar otras tareas que requieran actualización constante
 	PrimaryActorTick.bCanEverTick = true;
 
 }
+
 void ATarea_LAB_01GameMode::BeginPlay()
 {
 	Super::BeginPlay();
 	
 	GenerarCuadrilla1();// 1. Generamos la primera cuadrilla
 	// 2. Programamos que la primera cuadrilla desaparezca después de 15 segundos, lo que se hace a través del sistema de timers de Unreal Engine, utilizando la función SetTimer del TimerManager
-	GetWorldTimerManager().SetTimer(TiempoDesaparecer, this, &ATarea_LAB_01GameMode::EliminarCuadrilla1, 15.0f, false);
+	GetWorldTimerManager().SetTimer(TiempoDesaparecer, this, &ATarea_LAB_01GameMode::EliminarCuadrilla1, 10.0f, false);
 	// Obtenemos una referencia al mundo del juego, lo que nos permitirá interactuar con él para generar enemigos, moverlos, etc.
 	
 	
 }
+
 void ATarea_LAB_01GameMode::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -47,10 +42,10 @@ void ATarea_LAB_01GameMode::Tick(float DeltaTime)
 	// Por ejemplo, podrías llamar a MoverCuadrilla(Cuadrilla1, FVector(0.0f, 0.0f, -10.0f)) para mover la cuadrilla1 hacia abajo cada frame
 	// Y MoverCuadrilla(Cuadrilla2, FVector(0.0f, 0.0f, 10.0f)) para mover la cuadrilla2 hacia arriba cada frame
 	if (Cuadrilla1.Num() > 0) {
-		MoverCuadrilla(Cuadrilla1, FVector(200.0f * DeltaTime, 0.0f, 0.0f)); // Mueve la cuadrilla1 hacia la derecha cada frame
+		MoverCuadrillaConRebote(Cuadrilla1,800.0f ,DeltaTime); // Mueve la cuadrilla1 hacia la derecha cada frame
 	}
 	else if (Cuadrilla2.Num() > 0) {
-		MoverCuadrilla(Cuadrilla2, FVector(0.0f, 250.0f * DeltaTime, 0.0f)); // Mueve la cuadrilla2 hacia arriba cada frame
+		MoverCuadrillaConRebote(Cuadrilla2, 1000.0f ,DeltaTime); // Mueve la cuadrilla2 hacia arriba cada frame
 	}
 	
 }
@@ -61,8 +56,8 @@ void ATarea_LAB_01GameMode::GenerarCuadrilla1()
 	// ... código de SpawnActor ...
 	// Cuadrilla1.Add(NuevoEnemigo);
 	for (int32 i = 0; i < 20; i++)
-	{
-		FVector Ubicacion(500.0f, i * 150.0f, 250.0f);
+	{	
+		FVector Ubicacion(300.0f, i * 100.0f, 250.0f);
 		FRotator Rotacion(0.0f, 0.0f, 0.0f);
 		AEnemigo* NuevoEnemigo = nullptr;
 		if (i % 2 == 0) {
@@ -73,10 +68,13 @@ void ATarea_LAB_01GameMode::GenerarCuadrilla1()
 			NuevoEnemigo = GetWorld()->SpawnActor<AEAHelicoptero>(AEAHelicoptero::StaticClass(), Ubicacion, Rotacion);
 		}
 		if (NuevoEnemigo) {
+			// Le damos una dirección inicial aleatoria para que el rebote sea interesante
+			NuevoEnemigo->DireccionActual = FVector(FMath::RandRange(-1.f, 1.f), FMath::RandRange(-1.f, 1.f), 0.0f).GetSafeNormal();
 			Cuadrilla1.Add(NuevoEnemigo); // Agregamos el nuevo enemigo a la lista Cuadrilla1
 		}
 	}
 }
+
 void ATarea_LAB_01GameMode::EliminarCuadrilla1()
 {
 	// Recorremos específicamente la lista Alfa
@@ -91,6 +89,31 @@ void ATarea_LAB_01GameMode::EliminarCuadrilla1()
 	// 3. SOLO cuando la 1 desaparece, llamamos a la 2
 	GenerarCuadrilla2();
 	GetWorldTimerManager().SetTimer(TiempoDesaparecer, this, &ATarea_LAB_01GameMode::EliminarCuadrilla2, 10.0f, false);
+}
+
+void ATarea_LAB_01GameMode::GenerarCuadrilla2()
+{
+	// Aquí llenas la CuadrillaBeta con Tanques, Barcos, etc.
+	// ... código de SpawnActor ...
+	// CuadrillaBeta.Add(NuevoEnemigo);
+	for (int32 i = 0; i < 20; i++)
+	{
+		FVector Ubicacion(-300.0f, i * 100.0f, 250.0f);
+		FRotator Rotacion(0.0f, 0.0f, 0.0f);
+		AEnemigo* NuevoEnemigo = nullptr;
+		if (i % 2 == 0) {
+			 NuevoEnemigo = GetWorld()->SpawnActor<AETTanque>(AETTanque::StaticClass(), Ubicacion, Rotacion);
+		
+		}
+		else {
+			 NuevoEnemigo = GetWorld()->SpawnActor<AEABarco>(AEABarco::StaticClass(), Ubicacion, Rotacion);
+		}
+		if (NuevoEnemigo) {
+			// Le damos una dirección inicial aleatoria para que el rebote sea interesante
+			NuevoEnemigo->DireccionActual = FVector(FMath::RandRange(-1.f, 1.f), FMath::RandRange(-1.f, 1.f), 0.0f).GetSafeNormal();
+			Cuadrilla2.Add(NuevoEnemigo); // Agregamos el nuevo enemigo a la lista Cuadrilla2
+		}
+	}
 }
 
 void ATarea_LAB_01GameMode::EliminarCuadrilla2()
@@ -109,40 +132,46 @@ void ATarea_LAB_01GameMode::EliminarCuadrilla2()
 	GetWorldTimerManager().SetTimer(TiempoDesaparecer, this, &ATarea_LAB_01GameMode::EliminarCuadrilla1, 10.0f, false);
 }
 	
-
-
-
-void ATarea_LAB_01GameMode::GenerarCuadrilla2()
+void ATarea_LAB_01GameMode::MoverCuadrillaConRebote(const TArray<AEnemigo*>& LaCuadrilla, float Velocidad, float DeltaTime)
 {
-	// Aquí llenas la CuadrillaBeta con Tanques, Barcos, etc.
-	// ... código de SpawnActor ...
-	// CuadrillaBeta.Add(NuevoEnemigo);
-	for (int32 i = 0; i < 20; i++)
+
+	for (AEnemigo* Enemigo : LaCuadrilla)
 	{
-		FVector Ubicacion(-500.0f, i * 150.0f, 250.0f);
-		FRotator Rotacion(0.0f, 0.0f, 0.0f);
-		AEnemigo* NuevoEnemigo = nullptr;
-		if (i % 2 == 0) {
-			 NuevoEnemigo = GetWorld()->SpawnActor<AETTanque>(AETTanque::StaticClass(), Ubicacion, Rotacion);
-		
-		}
-		else {
-			 NuevoEnemigo = GetWorld()->SpawnActor<AEABarco>(AEABarco::StaticClass(), Ubicacion, Rotacion);
-		}
-		if (NuevoEnemigo) {
-			Cuadrilla2.Add(NuevoEnemigo); // Agregamos el nuevo enemigo a la lista Cuadrilla2
+		if (IsValid(Enemigo))
+		{
+			FVector PosActual = Enemigo->GetActorLocation();
+			// El movimiento depende de la "DireccionActual" que vive en cada Enemigo
+			FVector NuevaPos = PosActual + (Enemigo->DireccionActual * Velocidad * DeltaTime);
+
+			// REBOTE EN EJE X
+			if (NuevaPos.X >= LimiteX_Max || NuevaPos.X <= LimiteX_Min)
+			{
+				Enemigo->DireccionActual.X *= -1.0f;
+				NuevaPos.X = PosActual.X + (Enemigo->DireccionActual.X * Velocidad * DeltaTime);
+			}
+
+			// REBOTE EN EJE Y
+			if (NuevaPos.Y >= LimiteY_Max || NuevaPos.Y <= LimiteY_Min)
+			{
+				Enemigo->DireccionActual.Y *= -1.0f;
+				NuevaPos.Y = PosActual.Y + (Enemigo->DireccionActual.Y * Velocidad * DeltaTime);
+			}
+
+			Enemigo->SetActorLocation(NuevaPos);
 		}
 	}
-}
-void ATarea_LAB_01GameMode::MoverCuadrilla(const TArray<AEnemigo*>& LaCuadrilla, FVector Direccion)
-{
+
+
+
+	/*
 	for (AEnemigo* Enemigo : LaCuadrilla)
 	{
 		if (Enemigo) {
-			FVector NuevaUbicacion = Enemigo->GetActorLocation() + Direccion;
+			FVector NuevaUbicacion = Enemigo->GetActorLocation() + Velocidad;
 			Enemigo->SetActorLocation(NuevaUbicacion);
 		}
 	}
+	*/
 }
 
 void ATarea_LAB_01GameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
