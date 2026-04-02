@@ -48,10 +48,12 @@ void AEnemigo::BeginPlay()
 	/*Agregamos puntos con estriutura FVector(X, Y, Z),
 	damos los valores en 3 dimensiones, pero como solo queremos
 	que se mueva sin elevacion, Z siempre es 0*/
+	/*por.el.momento.descativa.ya.que.no.necesitamos.mostrar.enemigo.sino asus.hijas
 	PuntosRuta.Add(FVector(1000.0f, 0.0f, 250.0f));
 	PuntosRuta.Add(FVector(1000.0f, 1000.0f, 250.0f));
 	PuntosRuta.Add(FVector(0.0f, 1000.0f, 250.0f));
 	PuntosRuta.Add(FVector(0.0f, 0.0f, 250.0f));
+	*/
 }
 
 // Called every frame
