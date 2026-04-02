@@ -1,14 +1,14 @@
 #pragma once
 
-// ==========================================
-// CLASE NODO: El "vagón" que guarda el dato
-// ==========================================
+
+// CLASE NODO:
+
 template <typename T>
 class Nodo
 {
 public:
 	T dato;             // El bloque o dato que guardamos
-	Nodo<T>* siguiente; // Puntero al siguiente vagón
+	Nodo<T>* siguiente; // Puntero al siguiente
 
 	Nodo(T _dato)
 	{
@@ -17,15 +17,15 @@ public:
 	}
 };
 
-// ==========================================
+
 // CLASE LISTA: El contenedor principal
-// ==========================================
+
 template <typename T>
 class Lista
 {
 private:
 	Nodo<T>* cabeza; // Puntero al primer elemento de la lista
-	int cantidad;    // Para saber cuántos bloques tenemos
+	int cantidad;    // Para saber cuï¿½ntos bloques tenemos
 
 public:
 	Lista();
@@ -37,21 +37,20 @@ public:
 	Nodo<T>* getCabeza();
 };
 
-// ==========================================
-// IMPLEMENTACIÓN DE LOS MÉTODOS INLINE
-// ==========================================
+// IMPLEMENTACIï¿½N DE LOS Mï¿½TODOS INLINE
+
 
 template<typename T>
 inline Lista<T>::Lista()
 {
-	cabeza = nullptr; // Al inicio, la lista está vacía
+	cabeza = nullptr; // Al inicio, la lista estï¿½ vacï¿½a
 	cantidad = 0;
 }
 
 template<typename T>
 inline Lista<T>::~Lista()
 {
-	// Destructor vital en C++: Limpiamos la memoria dinámica para no dejar basura
+	// Destructor vital en C++: Limpiamos la memoria dinï¿½mica para no dejar basura
 	while (!estaVacia())
 	{
 		eliminarInicio();
@@ -61,10 +60,10 @@ inline Lista<T>::~Lista()
 template<typename T>
 inline void Lista<T>::insertarFinal(T dato)
 {
-	// 1. Creamos el nuevo nodo dinámicamente
+	// 1. Creamos el nuevo nodo dinï¿½micamente
 	Nodo<T>* nuevoNodo = new Nodo<T>(dato);
 
-	// 2. Si la lista está vacía, el nuevo nodo es la cabeza
+	// 2. Si la lista estï¿½ vacï¿½a, el nuevo nodo es la cabeza
 	if (estaVacia())
 	{
 		cabeza = nuevoNodo;
@@ -77,7 +76,7 @@ inline void Lista<T>::insertarFinal(T dato)
 		{
 			actual = actual->siguiente;
 		}
-		// Conectamos el último nodo con el nuevo
+		// Conectamos el ï¿½ltimo nodo con el nuevo
 		actual->siguiente = nuevoNodo;
 	}
 	cantidad++;
